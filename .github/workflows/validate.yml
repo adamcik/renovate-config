@@ -38,6 +38,7 @@ jobs:
           automerge.json
           go-nix.json
           go-nix-module.json
+          go-nix-checksums.json
           npm-nix.json
           renovate.json
 

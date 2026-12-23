@@ -45,10 +45,16 @@ ambiguous assignments fail rather than being guessed.
 
 ## Update a root Go module
 
-Use `go-nix` only when the repository has a root `go.mod` and its default flake package
-uses `buildGoModule` with a literal `vendorHash` in a tracked Nix file.
+If the default flake package uses `buildGoModule` with a literal `vendorHash` in a
+tracked Nix file, choose one preset for the root `go.mod`:
 
-Add the preset to `renovate.json`:
+- Use `go-nix` for a complete module when Renovate can maintain `go.sum`. This avoids
+  running `go mod download all` again with a potentially different Go toolchain.
+- Use `go-nix-checksums` if the module is incomplete or needs missing checksums for
+  older dependencies. The launcher downloads checksums before refreshing the vendor
+  hash.
+
+For example, add the native preset to `renovate.json`:
 
 ```json
 {
@@ -59,8 +65,8 @@ Add the preset to `renovate.json`:
 }
 ```
 
-After each Go update branch, the launcher downloads module checksums, refreshes vendor
-hashes, builds the selected packages, and formats the repository.
+Both presets refresh the vendor hash, build the default package, and format the
+repository once per update branch, including security updates.
 
 ## Update nested Go modules or other package targets
 
@@ -79,9 +85,10 @@ targets other than the default flake package:
 Separate multiple package attributes with spaces. For a root module with two package
 targets, use `go-nix-module(.,default demo)`.
 
-Each instance matches only its module's `go.mod`. Add one instance per independent
-module. Keep module-specific grouping and compatibility constraints in local rules. The
-launcher validates module directories and package attributes before executing them.
+Each instance downloads checksums only for its matching `go.mod`, which also supports
+incomplete modules. Add one instance per independent module. Keep module-specific
+grouping and compatibility constraints in local rules. The launcher validates module
+directories and package attributes before executing them.
 
 ## Retry failed Go artifacts
 
