@@ -48,10 +48,11 @@ ambiguous assignments fail rather than being guessed.
 If the default flake package uses `buildGoModule` with a literal `vendorHash` in a
 tracked Nix file, choose one preset for the root `go.mod`:
 
-- Use `go-nix-native` for a complete module when Renovate can maintain `go.sum`. This
-  avoids running `go mod download all` again with a potentially different Go toolchain.
-- Use `go-nix` if the module is incomplete or needs missing checksums for older
-  dependencies. The launcher downloads checksums before refreshing the vendor hash.
+- Use `go-nix` for a complete module when Renovate can maintain `go.sum`. This avoids
+  running `go mod download all` again with a potentially different Go toolchain.
+- Use `go-nix-checksums` if the module is incomplete or needs missing checksums for
+  older dependencies. The launcher downloads checksums before refreshing the vendor
+  hash.
 
 For example, add the native preset to `renovate.json`:
 
@@ -59,7 +60,7 @@ For example, add the native preset to `renovate.json`:
 {
   "extends": [
     "github>adamcik/renovate-config:application",
-    "github>adamcik/renovate-config:go-nix-native"
+    "github>adamcik/renovate-config:go-nix"
   ]
 }
 ```

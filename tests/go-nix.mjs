@@ -23,7 +23,8 @@ const modulePreset = await load("go-nix-module");
 // fetching the not-yet-published policy or executing repository-controlled builds.
 for (const [reference, config] of [
   [`${preset}:go-nix`, await load("go-nix")],
-  [`${preset}:go-nix-native`, await load("go-nix-native")],
+  [`${preset}:go-nix-checksums`, await load("go-nix-checksums")],
+  [`${preset}:go-nix-module(.,default)`, modulePreset],
   [`${preset}//go-nix-module(.,default)`, modulePreset],
   [`${preset}:go-nix-module(.,default demo)`, modulePreset],
   [`${preset}:go-nix-module(packages/caddy,caddy)`, modulePreset],
@@ -51,7 +52,7 @@ for (const profile of [preset, `${preset}:application`, `${preset}:library`]) {
   assert.equal(await task(await resolvePolicy([profile]), "go.mod"), undefined);
 }
 
-const root = await resolvePolicy([`${preset}:go-nix`]);
+const root = await resolvePolicy([`${preset}:go-nix-checksums`]);
 const expected = {
   commands: [
     "/opt/nix-post-upgrade update-go-checksums .",
@@ -66,14 +67,15 @@ assert.deepEqual(await task(root, "go.mod", "gomod", true), expected);
 assert.equal(await task(root, "packages/caddy/go.mod"), undefined);
 assert.equal(await task(root, "go.mod", "npm"), undefined);
 
-const native = await resolvePolicy([`${preset}:application`, `${preset}:go-nix-native`]);
+const explicitRoot = await resolvePolicy([`${preset}:go-nix-module(.,default)`]);
+assert.deepEqual(await task(explicitRoot, "go.mod"), expected);
+
+const native = await resolvePolicy([`${preset}:application`, `${preset}:go-nix`]);
+const nativeTasks = { ...expected, commands: expected.commands.slice(1) };
 for (const security of [false, true]) {
   const update = await policy(native, "go.mod", "gomod", security);
   assert.equal(update.skipArtifactsUpdate, false);
-  assert.deepEqual(update.postUpgradeTasks, {
-    ...expected,
-    commands: expected.commands.slice(1),
-  });
+  assert.deepEqual(update.postUpgradeTasks, nativeTasks);
   assert.equal(await task(native, "packages/caddy/go.mod", "gomod", security), undefined);
   assert.equal(await task(native, "go.mod", "npm", security), undefined);
 }
@@ -104,7 +106,7 @@ const combined = await resolvePolicy([
   `${preset}:go-nix`,
   `${preset}:go-nix-module(packages/caddy,caddy)`,
 ]);
-assert.deepEqual(await task(combined, "go.mod"), expected);
+assert.deepEqual(await task(combined, "go.mod"), nativeTasks);
 assert.deepEqual(
   await task(combined, "packages/caddy/go.mod"),
   await task(caddy, "packages/caddy/go.mod"),

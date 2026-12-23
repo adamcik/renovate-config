@@ -1,5 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Refresh artifacts for a root Go module packaged by the default Nix flake package",
-  "extends": ["./go-nix-module(.,default)"]
+  "description": "Use Renovate's native Go artifacts for a complete root module and refresh the default Nix flake package",
+  "packageRules": [
+    {
+      "matchManagers": ["gomod"],
+      "matchJsonata": ["packageFile = \"go.mod\""],
+      "skipArtifactsUpdate": false,
+      "postUpgradeTasks": {
+        "commands": [
+          "/opt/nix-post-upgrade update-go-hashes default",
+          "/opt/nix-post-upgrade fmt"
+        ],
+        "executionMode": "branch",
+        "fileFilters": ["**/*"]
+      }
+    }
+  ]
 }
