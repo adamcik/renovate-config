@@ -68,6 +68,9 @@ jobs:
         env:
           RENOVATE_PACKAGE_DIR: /usr/local/renovate
         run: |
+          # npm's installer requires a containerbase-managed Node parent.
+          install-tool node 24.22.3
+          install-tool npm 11.19.1
           node --version
           npm --version
           node tests/npm-native-lock.mjs
