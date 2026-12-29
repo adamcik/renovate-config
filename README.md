@@ -1,8 +1,8 @@
 # Renovate config
 
 Shared [Renovate](https://docs.renovatebot.com/) presets for my repositories. Choose a
-profile, then add optional presets for auto-merge or Nix artifact updates. Keep
-repository-specific rules in the repository that uses the presets.
+profile, then add optional presets for auto-merge, uv lock maintenance, or Nix artifact
+updates. Keep repository-specific rules in the repository that uses the presets.
 
 ## Choose a profile
 
@@ -38,6 +38,11 @@ change GitHub branch protections. Use the guides for the behavior you need:
 
 - [Enable auto-merge](docs/automerge.md) for eligible updates after required GitHub
   checks pass.
+- Add `github>adamcik/renovate-config:uv-lock-maintenance` after `:automerge` only if uv
+  enforces a seven-day cooldown (`exclude-newer`) and CI verifies each locked artifact's
+  age before installation. Renovate has no release timestamp for `pep621` maintenance of
+  the root `uv.lock`, so this preset allows the missing timestamp and requires manual
+  merge.
 - [Update Nix artifacts](docs/nix.md) for Go or npm dependencies built with Nix.
 - [Group a shared-lockfile workspace](docs/workspaces.md) instead of grouping each
   manifest separately.

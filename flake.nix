@@ -32,7 +32,7 @@
               chmod -R u+w source
               cd source
               renovate-config-validator --strict --no-global \
-                default.json application.json library.json automerge.json \
+                default.json application.json library.json automerge.json uv-lock-maintenance.json \
                 go-nix.json go-nix-module.json go-nix-checksums.json npm-nix.json renovate.json
               RENOVATE_PACKAGE_DIR=${pkgs.renovate}/lib/node_modules/renovate \
                 node tests/grouping.mjs
