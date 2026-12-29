@@ -36,6 +36,7 @@ jobs:
           application.json
           library.json
           automerge.json
+          uv-lock-maintenance.json
           go-nix.json
           go-nix-module.json
           go-nix-checksums.json

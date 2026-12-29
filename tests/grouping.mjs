@@ -817,6 +817,22 @@ const uvLocks = await branches(
 assert.equal(uvLocks.length, 1);
 assert.equal(uvLocks[0].upgrades[0].minimumReleaseAge, "7 days");
 assert.equal(checkMinimumReleaseAge(uvLocks[0].upgrades[0], undefined).isPending, true);
+const uvPreset = JSON.parse(await readFile("uv-lock-maintenance.json", "utf8"));
+const uvPolicy = mergeChildConfig(automergePolicy, uvPreset);
+for (const [policy, lockFile, manual] of [
+  [automergePolicy, "uv.lock", false],
+  [uvPolicy, "uv.lock", true],
+  [uvPolicy, "tools/uv.lock", false],
+]) {
+  const packageFile = lockFile.replace("uv.lock", "pyproject.toml");
+  const [branch] = await branches(
+    "github",
+    config(policy, { lockFileMaintenance: { enabled: true } }),
+    { pep621: [manifest("pep621", packageFile, [], [lockFile])] },
+  );
+  assert.equal(branch.automerge, !manual, lockFile);
+  assert.equal(checkMinimumReleaseAge(branch.upgrades[0], undefined).isPending, !manual, lockFile);
+}
 const namedLocks = await branches(
   "github",
   config(resolvedDefault, { lockFileMaintenance: { enabled: true } }),
