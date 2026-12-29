@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
-      image: ghcr.io/renovatebot/renovate:44.30.3@sha256:d3d60a87bab73203327dd664f94f11e83091441ee4964c920662d83023446395
+      image: ghcr.io/renovatebot/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1
       options: --user 0
     steps:
       - name: Checkout
@@ -41,6 +41,7 @@ jobs:
           go-nix-module.json
           go-nix-checksums.json
           npm-nix.json
+          npm-lock-maintenance.json
           renovate.json
 
       - name: Test grouping policy
@@ -57,6 +58,19 @@ jobs:
         env:
           RENOVATE_PACKAGE_DIR: /usr/local/renovate
         run: node tests/npm-nix.mjs
+
+      - name: Test opt-in npm maintenance policy
+        env:
+          RENOVATE_PACKAGE_DIR: /usr/local/renovate
+        run: node tests/npm-lock-maintenance.mjs
+
+      - name: Test native npm lock resolution
+        env:
+          RENOVATE_PACKAGE_DIR: /usr/local/renovate
+        run: |
+          node --version
+          npm --version
+          node tests/npm-native-lock.mjs
 
   nix:
     name: Nix

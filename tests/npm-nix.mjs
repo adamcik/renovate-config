@@ -28,6 +28,7 @@ for (const [reference, config] of [
   [`${preset}:npm-nix(web,web-deps)`, npmPreset],
   [`${preset}:application`, await load("application")],
   [`${preset}:library`, await load("library")],
+  [`${preset}:npm-lock-maintenance`, await load("npm-lock-maintenance")],
   [preset, await load("default")],
 ])
   set(`preset:${reference}`, config);
@@ -97,7 +98,11 @@ setPlatformApi("github");
 const branchConfig = mergeChildConfig(
   mergeChildConfig(
     getConfig(),
-    await policy(`${preset}:application`, `${preset}:npm-nix(web,web-deps)`),
+    await policy(
+      `${preset}:application`,
+      `${preset}:npm-nix(web,web-deps)`,
+      `${preset}:npm-lock-maintenance`,
+    ),
   ),
   {
     errors: [],
@@ -141,6 +146,9 @@ assert.ok(security, "GitHub alert produces a security branch");
 assert.ok(maintenance, "lockfile maintenance produces a branch");
 assert.deepEqual(security.postUpgradeTasks, nestedExpected);
 assert.deepEqual(maintenance.postUpgradeTasks, nestedExpected);
+assert.equal(maintenance.minimumReleaseAgePackageManagerSync, true);
+assert.equal(maintenance.automerge, false);
+assert.equal(security.minimumReleaseAgePackageManagerSync, true);
 console.log(
   "npm artifact policy: opt-in, root/nested manifests, security branches, and lockfile maintenance passed.",
 );

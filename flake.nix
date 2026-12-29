@@ -33,13 +33,15 @@
               cd source
               renovate-config-validator --strict --no-global \
                 default.json application.json library.json automerge.json uv-lock-maintenance.json \
-                go-nix.json go-nix-module.json go-nix-checksums.json npm-nix.json renovate.json
+                go-nix.json go-nix-module.json go-nix-checksums.json npm-nix.json npm-lock-maintenance.json renovate.json
               RENOVATE_PACKAGE_DIR=${pkgs.renovate}/lib/node_modules/renovate \
                 node tests/grouping.mjs
               RENOVATE_PACKAGE_DIR=${pkgs.renovate}/lib/node_modules/renovate \
                 node tests/go-nix.mjs
               RENOVATE_PACKAGE_DIR=${pkgs.renovate}/lib/node_modules/renovate \
                 node tests/npm-nix.mjs
+              RENOVATE_PACKAGE_DIR=${pkgs.renovate}/lib/node_modules/renovate \
+                node tests/npm-lock-maintenance.mjs
               touch "$out"
             '';
 
