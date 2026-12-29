@@ -1,7 +1,7 @@
 # Renovate config
 
 Shared [Renovate](https://docs.renovatebot.com/) presets for my repositories. Choose a
-profile, then add optional presets for auto-merge, uv lock maintenance, or Nix artifact
+profile, then add optional presets for auto-merge, lock maintenance, or Nix artifact
 updates. Keep repository-specific rules in the repository that uses the presets.
 
 ## Choose a profile
@@ -44,6 +44,20 @@ change GitHub branch protections. Use the guides for the behavior you need:
   the root `uv.lock`, so this preset allows the missing timestamp and requires manual
   merge.
 - [Update Nix artifacts](docs/nix.md) for Go or npm dependencies built with Nix.
+- Add `github>adamcik/renovate-config:npm-lock-maintenance` after `:automerge` to sync
+  npm `package-lock.json` maintenance to the inherited seven-day delay with Renovate
+  44.264.1 or newer. npm enforces known publication dates and does not retry maintenance
+  without the cutoff. Missing dates still pass npm's native filter, so maintenance stays
+  manual-review only. Review the final lock after post-upgrade tasks; a final-lock CI
+  age check is recommended for strict rejection of unknown dates. Sync is
+  manager-scoped: routine npm transitive resolution also uses the repository delay.
+  Security updates bypass Renovate's synced cutoff, not cooldowns in repository-native
+  configuration. Use this preset for npm-only repositories; it also affects Yarn and
+  pnpm when present because Renovate groups them under the npm manager. Those lock
+  formats are not covered by this preset's native resolution tests. Existing maintenance
+  branches need regeneration; merely recomputing their status does not prove their old
+  locks used the cutoff. Check existing GitHub auto-merge settings before requesting
+  regeneration; this preset is not a branch-repair operation.
 - [Group a shared-lockfile workspace](docs/workspaces.md) instead of grouping each
   manifest separately.
 

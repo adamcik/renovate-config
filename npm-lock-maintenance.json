@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Sync npm lock maintenance to the release-age policy with Renovate 44.264.1 or newer; requires manual review of final locks, including unknown publication dates",
+  "npm": {
+    "minimumReleaseAgePackageManagerSync": true
+  },
+  "packageRules": [
+    {
+      "description": "npm --before enforces known publication dates but accepts missing dates; keep maintenance manual-review only",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "automerge": false
+    }
+  ]
+}

@@ -120,6 +120,22 @@ Nix lock maintenance uses `minimumReleaseAgeBehaviour: "timestamp-optional"` bec
 synthetic update has no release timestamp. This clears the false pending check but
 permits fresh flake revisions. Other managers keep their existing age settings.
 
+The optional `npm-lock-maintenance` preset enables native npm release-age
+synchronization for the npm manager, without a timestamp exception. Renovate ignores
+this option in package rules, so routine transitive resolution also inherits the
+repository delay. The npm manager includes Yarn and pnpm; use this preset for npm-only
+repositories until those native resolution paths are separately verified. It inherits
+the release delay and keeps maintenance manual even when composed after `automerge`.
+Renovate 44.264.1 uses `npm install --before` and refuses its unconstrained retry for
+sync-enabled maintenance. npm accepts releases with missing publication dates; local
+native settings, environment overrides and exclusion lists can also affect enforcement.
+Git, file and remote-tarball sources are not covered by this registry-date filter. This
+is not a fail-closed audit of the whole lock. Verify final artifacts after Nix hash and
+formatting hooks, and use a final-lock CI age check when unknown dates must block
+merging. Security updates bypass Renovate's synced cutoff, but repository-native
+cooldowns such as `.npmrc` `min-release-age` still apply and can block fresh security
+fixes. The maintenance-only manual-review rule does not match security updates.
+
 The `automerge` preset allows lock-file maintenance to auto-merge, including Nix flake
 refreshes. Required CI must test the changed dependency graph and toolchain.
 Repositories without that coverage need `"lockFileMaintenance": { "automerge": false }`
@@ -131,5 +147,7 @@ seven-day delay. They remain subject to CI and scheduling.
 ## Validation scope
 
 CI tests alert generation and branch assembly with fixture GitHub and OSV feeds against
-the pinned Renovate version. It does not test live advisory lookup, version selection,
-or package builds.
+the pinned Renovate version. An isolated local npm registry also tests native lock
+resolution for root and nested manifests, transitive ages, security exemptions, and the
+missing-date limitation. It does not test live advisory lookup or consumer package
+builds. Nix checks test preset policy; native npm subprocess tests run in container CI.
