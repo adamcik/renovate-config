@@ -132,8 +132,9 @@ native settings, environment overrides and exclusion lists can also affect enfor
 Git, file and remote-tarball sources are not covered by this registry-date filter. This
 is not a fail-closed audit of the whole lock. Verify final artifacts after Nix hash and
 formatting hooks, and use a final-lock CI age check when unknown dates must block
-merging. Security updates retain their existing exemption and are not matched by this
-preset.
+merging. Security updates bypass Renovate's synced cutoff, but repository-native
+cooldowns such as `.npmrc` `min-release-age` still apply and can block fresh security
+fixes. The maintenance-only manual-review rule does not match security updates.
 
 The `automerge` preset allows lock-file maintenance to auto-merge, including Nix flake
 refreshes. Required CI must test the changed dependency graph and toolchain.

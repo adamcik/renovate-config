@@ -159,6 +159,18 @@ try {
   const security = await generate({ range: "1.1.0", releases: knownDates, security: true });
   assert.equal(security.error, false, security.stderr);
   assert.equal(security.packages["node_modules/age-fixture"].version, "1.1.0");
+  const nativeSecurity = await generate({
+    range: "1.1.0",
+    releases: knownDates,
+    security: true,
+    npmrc: "min-release-age=7\n",
+  });
+  assert.equal(
+    nativeSecurity.error,
+    true,
+    "the security exemption does not override a repository-native cooldown",
+  );
+  assert.match(nativeSecurity.stderr, /ETARGET/);
   const environment = await generate({
     releases: knownDates,
     environment: { NPM_CONFIG_BEFORE: "2999-12-31T00:00:00Z" },
