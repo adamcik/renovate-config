@@ -1,6 +1,7 @@
 name: Validate
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
@@ -82,9 +83,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify Actions dependency lockfile
         uses: adamcik/nix-tooling/actions/verify-actions-lock@a73c6c63e01f95b7f7e88e95fc5a20a8339c66d4
       - uses: adamcik/nix-tooling/actions/nix-setup@03474cbd37cedc82f533d69a65cdd23237b5798e
+      - name: Scan for secrets
+        uses: adamcik/nix-tooling/actions/secret-scan@7a3439fd69443c6658da99562a5e66e25833b719
+        with:
+          mode: ${{ github.event_name == 'pull_request' && 'changes' || 'full' }}
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
       - run: nix fmt -- --ci
       - run: nix flake check
