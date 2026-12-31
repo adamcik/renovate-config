@@ -6,6 +6,7 @@ workflows:
     '.github/workflows/validate.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'adamcik/nix-tooling@03474cbd37cedc82f533d69a65cdd23237b5798e'
+        - 'adamcik/nix-tooling@7a3439fd69443c6658da99562a5e66e25833b719'
         - 'adamcik/nix-tooling@a73c6c63e01f95b7f7e88e95fc5a20a8339c66d4'
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
@@ -21,6 +22,11 @@ dependencies:
         uses:
             - 'cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24'
             - 'wimpysworld/nothing-but-nix@687c797a730352432950c707ab493fcc951818d7'
+    'adamcik/nix-tooling@7a3439fd69443c6658da99562a5e66e25833b719':
+        ref: 'main'
+        commit: 'sha1-7a3439fd69443c6658da99562a5e66e25833b719'
+        owner_id: 82534
+        repo_id: 1361504018
     'adamcik/nix-tooling@a73c6c63e01f95b7f7e88e95fc5a20a8339c66d4':
         ref: 'main'
         commit: 'sha1-a73c6c63e01f95b7f7e88e95fc5a20a8339c66d4'
