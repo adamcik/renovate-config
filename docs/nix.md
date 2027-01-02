@@ -20,6 +20,7 @@ Nix fixed-output dependency derivation.
 
 1. Expose the `fetchNpmDeps` derivation as `packages.<system>.npm-deps`, or expose
    `buildNpmPackage`'s `npmDeps` under that name.
+
 2. Add the preset with the manifest directory and dependency package name:
 
    ```json

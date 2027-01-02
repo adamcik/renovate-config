@@ -11,10 +11,14 @@ Passing CI does not guarantee compatibility.
 ## Configure GitHub and Renovate
 
 1. Enable rebase merging and GitHub auto-merge in the repository settings.
+
 2. Require named CI checks in the branch rules.
+
 3. Pin the checks to their expected GitHub App IDs where appropriate.
+
 4. Keep Renovate out of bypass lists for required CI, up-to-date branches, and history
    protections.
+
 5. Add `:automerge` after the application or library profile in `renovate.json`:
 
    ```json
